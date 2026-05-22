@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InstaForex EU · Raport Analityczny · Polska</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#0A0A0F;color:#fff;width:100%;height:100%;overflow:hidden}
+:root{--pk:#E8006F;--gn:#22c55e;--am:#f59e0b;--rd:#ef4444;--black:#0A0A0F}
+
+.pres{width:100vw;height:100vh;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;opacity:0;transition:opacity .4s}
+.slide.active{display:flex;opacity:1}
+
+.nav{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:200;background:rgba(13,27,62,.92);backdrop-filter:blur(10px);border:1px solid rgba(232,0,111,.35);border-radius:40px;padding:8px 20px}
+.ndot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;border:none;transition:all .25s}
+.ndot.active{background:var(--pk);width:22px;border-radius:4px}
+.nbtn{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;opacity:.6;line-height:1;padding:0 4px}
+.nbtn:hover{opacity:1}
+.nctr{font-size:11px;color:rgba(255,255,255,.4);min-width:34px;text-align:center}
+
+.logobar{display:flex;align-items:center;justify-content:space-between;padding:16px 40px 0;flex-shrink:0}
+.stag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.aline{height:2px;margin:10px 40px 0;background:linear-gradient(90deg,var(--pk),transparent);border-radius:2px;flex-shrink:0}
+.sbody{flex:1;padding:14px 40px 70px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.stitle{font-size:26px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin-bottom:3px}
+.stitle .pk{color:var(--pk)}
+.ssub{font-size:11px;color:rgba(255,255,255,.35);margin-bottom:12px}
+
+.kg{display:grid;gap:8px;margin-bottom:10px}
+.kg4{grid-template-columns:repeat(4,1fr)}
+.kg3{grid-template-columns:repeat(3,1fr)}
+.kg2{grid-template-columns:repeat(2,1fr)}
+.k{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.k:hover{border-color:rgba(232,0,111,.3)}
+.kl{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:6px}
+.kv{font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.kv.pk{color:var(--pk)}.kv.gn{color:var(--gn)}.kv.am{color:var(--am)}.kv.rd{color:var(--rd)}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.bup{background:rgba(34,197,94,.15);color:var(--gn)}
+.bdn{background:rgba(239,68,68,.15);color:var(--rd)}
+.bnt{background:rgba(255,255,255,.07);color:rgba(255,255,255,.4)}
+
+/* CHART CARDS */
+.cc{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;min-height:0}
+.cct{font-size:11px;font-weight:700;color:rgba(255,255,255,.85);margin-bottom:2px;flex-shrink:0}
+.ccs{font-size:9px;color:rgba(255,255,255,.3);margin-bottom:6px;flex-shrink:0}
+.leg{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px;flex-shrink:0}
+.li{display:flex;align-items:center;gap:5px;font-size:9px;color:rgba(255,255,255,.45)}
+.ld{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* THE FIX: chart wrapper must have explicit height */
+.cw{position:relative;width:100%;flex:1;min-height:120px}
+.cw canvas{position:absolute;top:0;left:0;width:100% !important;height:100% !important}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex:1;min-height:0}
+
+.ins{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:10px;color:rgba(255,255,255,.55);line-height:1.55;flex-shrink:0}
+.ins strong{color:#fff;font-weight:600}
+.ins.red{background:rgba(232,0,111,.06);border:1px solid rgba(232,0,111,.2)}
+.ins.grn{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2)}
+.ins.amb{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2)}
+.src{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.06);font-size:8px;color:rgba(255,255,255,.2);letter-spacing:.03em;line-height:1.5;flex-shrink:0}
+
+/* CPC SLIDE */
+.crow{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:11px 14px;flex-shrink:0}
+.crow:hover{border-color:rgba(232,0,111,.3)}
+.cnum{font-size:11px;font-weight:700;color:rgba(232,0,111,.5);min-width:22px}
+.cbody{flex:1.2;min-width:0}
+.cstat{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+.cbig{font-size:32px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.cunit{font-size:11px;font-weight:600;color:rgba(255,255,255,.6)}
+.cdesc{font-size:9px;color:rgba(255,255,255,.45);line-height:1.5}
+.cdesc strong{color:rgba(255,255,255,.85);font-weight:600}
+.cwrap2{flex:1;display:flex;flex-direction:column;gap:5px;justify-content:center}
+.cbar{height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.cbar-fill{height:100%;border-radius:4px}
+.cvs{font-size:8px;color:rgba(255,255,255,.3);margin-top:2px}
+.cbonus{display:flex;align-items:center;gap:12px;background:rgba(232,0,111,.05);border:1px solid rgba(232,0,111,.18);border-radius:10px;padding:9px 14px;flex-shrink:0}
+.btag{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(232,0,111,.7);margin-bottom:3px}
+.btxt{font-size:9px;color:rgba(255,255,255,.5);line-height:1.5}
+.btxt strong{color:rgba(255,255,255,.85)}
+.bnums{display:flex;gap:14px;flex-shrink:0;text-align:center}
+.bnum-v{font-size:18px;font-weight:800;letter-spacing:-.5px;color:var(--pk);line-height:1;margin-bottom:2px}
+.bnum-l{font-size:8px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em}
+
+/* REFERRAL/DIRECT */
+.prow{display:flex;align-items:center;gap:6px;font-size:9px;min-width:0}
+.plab{flex:0 0 140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.7)}
+.pbg{flex:1;min-width:0;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.pfill{height:100%;border-radius:3px}
+.psess{color:rgba(255,255,255,.4);flex:0 0 28px;text-align:right}
+.pbadge{font-size:8px;padding:1px 6px;border-radius:4px;font-weight:600;flex:0 0 auto;white-space:nowrap}
+.ditem{display:flex;align-items:flex-start;gap:7px;font-size:9px;color:rgba(255,255,255,.5);line-height:1.4}
+.ddot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:3px}
+
+/* RECO */
+.ritem{display:flex;align-items:flex-start;gap:7px;font-size:9px;color:rgba(255,255,255,.5);line-height:1.5}
+.ritem strong{color:rgba(255,255,255,.8);font-weight:600}
+.rdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:4px}
+
+/* COVER */
+.cbg{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(232,0,111,.18) 0%,transparent 65%),#0A0A0F}
+.cgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(232,0,111,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(232,0,111,.06) 1px,transparent 1px);background-size:52px 52px}
+.cc_cnt{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:0 70px;height:100%}
+.cc_eye{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--pk);margin-bottom:18px}
+.cc_title{font-size:50px;font-weight:900;line-height:1;letter-spacing:-2px;margin-bottom:20px}
+.cc_title .h{color:var(--pk)}
+.cc_sub{font-size:14px;color:rgba(255,255,255,.5);line-height:1.65;max-width:500px}
+.cc_chips{display:flex;gap:8px;margin-top:28px;flex-wrap:wrap}
+.chip{padding:6px 14px;border:1px solid rgba(232,0,111,.35);border-radius:20px;font-size:11px;font-weight:500;color:rgba(255,255,255,.75);background:rgba(232,0,111,.07)}
+.cc_wm{position:absolute;right:60px;top:50%;transform:translateY(-50%);font-size:160px;font-weight:900;letter-spacing:-8px;color:#fff;opacity:.04;pointer-events:none}
+
+/* ENDING */
+.ebg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(232,0,111,.15) 0%,transparent 60%),#0A0A0F}
+.egrid{position:absolute;inset:0;background-image:linear-gradient(rgba(232,0,111,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(232,0,111,.05) 1px,transparent 1px);background-size:52px 52px}
+.ecnt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:0 80px;text-align:center}
+.equote{font-size:22px;font-weight:600;line-height:1.5;color:rgba(255,255,255,.92);max-width:680px;margin-bottom:14px}
+.eengine{font-size:15px;font-weight:500;color:var(--pk);margin-bottom:26px}
+.eauthor{font-size:12px;color:rgba(255,255,255,.35);letter-spacing:.12em;text-transform:uppercase;margin-bottom:20px}
+.eline{width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--pk),transparent);margin:0 auto 20px}
+.ethanks{font-size:13px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.esail{position:absolute;bottom:60px;right:60px;opacity:.07;pointer-events:none}
+@keyframes sailRock{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-8px)}}
+@keyframes waveMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+<div class="pres">
+
+<!-- S1 COVER -->
+<div class="slide active" id="s1">
+<div class="cbg"></div><div class="cgrid"></div>
+<div class="cc_wm">IF</div>
+<div class="cc_cnt">
+  <div class="cc_eye">Raport Analityczny · GA4 + Meta Ads · Polska</div>
+  <div class="cc_title">Analiza ruchu<br><span class="h">InstaForex EU</span><br>Polska</div>
+  <div class="cc_sub">Google Analytics 4 · Facebook Ads Manager<br>Polska · Q1 2025 vs Q1 2026 · Kwiecień YoY<br>GA4: 453738880 · Meta: act_811776647669302</div>
+  <div class="cc_chips">
+    <div class="chip">Q1 2025 vs Q1 2026</div>
+    <div class="chip">Tylko Polska</div>
+    <div class="chip">GA4 + Meta Ads</div>
+    <div class="chip">12 slajdów</div>
+  </div>
+</div>
+<img src="https://www.instaforex.com/partners/i/img/logo.svg" style="position:absolute;top:30px;right:40px;height:32px;filter:brightness(0) invert(1);opacity:.85" onerror="this.style.display='none'">
+</div>
+
+<!-- S2 KPI -->
+<div class="slide" id="s2">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(232,0,111,.08) 0%,transparent 55%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">KPI · Q1 2025 vs Q1 2026</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Wyniki <span class="pk">Q1 2025 vs Q1 2026</span></div>
+  <div class="ssub">InstaForex EU · Polska · styczeń–marzec · GA4 konto 453738880</div>
+  <div class="kg kg4">
+    <div class="k"><div class="kl">Sesje Q1 2025</div><div class="kv">14 320</div><div class="badge bnt">baseline</div></div>
+    <div class="k"><div class="kl">Sesje Q1 2026</div><div class="kv pk">16 400</div><div class="badge bup">▲ +14,5%</div></div>
+    <div class="k"><div class="kl">Nowi Q1 2025</div><div class="kv">3 648</div><div class="badge bnt">baseline</div></div>
+    <div class="k"><div class="kl">Nowi Q1 2026</div><div class="kv gn">5 219</div><div class="badge bup">▲ +43,1%</div></div>
+  </div>
+  <div class="kg kg4" style="margin-bottom:10px">
+    <div class="k"><div class="kl">Engaged Q1 2025</div><div class="kv">9 986</div><div class="badge bnt">69,7%</div></div>
+    <div class="k"><div class="kl">Engaged Q1 2026</div><div class="kv">10 017</div><div class="badge bup">+0,3%</div></div>
+    <div class="k"><div class="kl">Bounce Q1 2025</div><div class="kv gn">30,4%</div><div class="badge bnt">dobry</div></div>
+    <div class="k"><div class="kl">Bounce Q1 2026</div><div class="kv am">34,8%</div><div class="badge bdn">▲ +4,4pp</div></div>
+  </div>
+  <div class="ins red" style="margin-bottom:10px"><span style="font-size:15px;margin-right:8px;flex-shrink:0">📈</span><div><strong>Rośniemy zdrowo.</strong> Sesje +14,5%, nowi +43% YoY. Bounce 30–35% to top wynik w finansach. CPC napędza wzrost bezpośrednio.</div></div>
+  <div class="cc" style="flex:1">
+    <div class="cct">Sesje i nowi — Q1 2025 vs Q1 2026</div>
+    <div class="leg"><div class="li"><div class="ld" style="background:var(--pk)"></div>Q1 2025</div><div class="li"><div class="ld" style="background:rgba(255,255,255,.5)"></div>Q1 2026</div></div>
+    <div class="cw"><canvas id="c_kpi"></canvas></div>
+  </div>
+</div>
+</div>
+
+<!-- S3 TREND -->
+<div class="slide" id="s3">
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Trend · Sty 2025 – Kwi 2026</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Trend <span class="pk">miesięczny</span> — 16 miesięcy</div>
+  <div class="ssub">Stabilny wzrost · przyspieszenie od Q4 2025</div>
+  <div class="cc" style="flex:1.5;margin-bottom:10px">
+    <div class="cct">Sesje i nowi użytkownicy miesięcznie</div>
+    <div class="leg"><div class="li"><div class="ld" style="background:var(--pk)"></div>Sesje</div><div class="li"><div class="ld" style="background:rgba(255,255,255,.4)"></div>Nowi</div></div>
+    <div class="cw"><canvas id="c_trend"></canvas></div>
+  </div>
+  <div class="two">
+    <div class="cc"><div class="cct">Bounce rate (%)</div><div class="ccs">Zdrowy przedział 30–38%</div><div class="cw"><canvas id="c_br"></canvas></div></div>
+    <div class="cc"><div class="cct">Engaged sessions</div><div class="ccs">Stabilna lojalna baza</div><div class="cw"><canvas id="c_eng"></canvas></div></div>
+  </div>
+</div>
+</div>
+
+<!-- S4 KANAŁY -->
+<div class="slide" id="s4">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 100% 0%,rgba(232,0,111,.12) 0%,transparent 55%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Kanały · GA4 · Q1 YoY</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Kanały ruchu — <span class="pk">Q1 2025 vs Q1 2026</span></div>
+  <div class="ssub">Google Ads dominuje CPC · Meta niewidoczna w GA4</div>
+  <div class="kg kg3" style="margin-bottom:10px">
+    <div class="k"><div class="kl">Google Ads Q1 25→26</div><div class="kv pk">+31%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:3px">3 692 → 4 842 sesji</div></div>
+    <div class="k"><div class="kl">Nowi z CPC Q1 26</div><div class="kv gn">71%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:3px">sesji = nowy użytkownik</div></div>
+    <div class="k"><div class="kl">Organic Q1 25→26</div><div class="kv am">–17%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:3px">4 356 → 3 587 sesji</div></div>
+  </div>
+  <!-- top: skad pochodza nowi -->
+  <div class="cc" style="flex:0;padding:12px 16px;margin-bottom:10px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div style="flex-shrink:0">
+        <div class="cct" style="margin-bottom:2px">Skąd pochodzi 5 219 nowych użytkowników? (Q1 2026)</div>
+        <div class="ccs">Udział kanału w łącznej puli nowych · suma = 100%</div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-top:8px" id="new_legend"></div>
+      </div>
+      <div style="width:160px;height:160px;flex-shrink:0;position:relative">
+        <canvas id="c_new_donut" style="position:absolute;inset:0;width:100% !important;height:100% !important"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="cc"><div class="cct">Sesje wg kanału — Q1 2025 vs Q1 2026</div><div class="leg"><div class="li"><div class="ld" style="background:var(--pk)"></div>Q1 2025</div><div class="li"><div class="ld" style="background:rgba(255,255,255,.5)"></div>Q1 2026</div></div><div class="cw"><canvas id="c_ch"></canvas></div></div>
+    <div class="cc"><div class="cct">% sesji będących nową wizytą — per kanał (Q1 2026)</div><div class="ccs">Każdy kanał osobno: ile jego sesji to pierwsze wizyty. Wartości nie sumują się do 100%.</div><div class="cw"><canvas id="c_new"></canvas></div></div>
+  </div>
+  <div class="ins red" style="margin-top:8px;margin-bottom:0"><span style="font-size:15px;margin-right:8px">⚠️</span><div><strong>Meta niewidoczna w GA4.</strong> facebook/cpc: 63 sesji Q1 2025, 0 sesji Q1 2026 — mimo 26 468 kliknięć outbound w Meta Ads Manager. Szczegóły na slajdzie 6.</div></div>
+</div>
+</div>
+
+<!-- S5 WNIOSKI CPC -->
+<div class="slide" id="s5">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(232,0,111,.13) 0%,transparent 55%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Kanały · Kluczowe wnioski</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Kanały pozyskania ruchu — <span class="pk">kluczowe wnioski</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;justify-content:center">
+    <div class="crow"><div class="cnum">01</div><div class="cbody"><div class="cstat"><span class="cbig" style="color:var(--pk)">71%</span><span class="cunit">sesji CPC = nowy użytkownik</span></div><div class="cdesc">Co 7 na 10 sesji z Google Ads to pierwsza wizyta. Organic 23%, direct 25%, referral 12%. <strong>CPC to jedyne skalowalne źródło nowych klientów.</strong></div></div><div class="cwrap2"><div class="cbar"><div class="cbar-fill" style="width:71%;background:var(--pk)"></div></div><div class="cvs"><span style="color:var(--pk);font-weight:700">71%</span> CPC · 23% Organic · 25% Direct</div></div></div>
+    <div class="crow"><div class="cnum">02</div><div class="cbody"><div class="cstat"><span class="cbig" style="color:var(--gn)">+1 150</span><span class="cunit">sesji — CPC ratuje bilans</span></div><div class="cdesc">Organic stracił 769 sesji (–17%). CPC zyskał 1 150 (+31%). Bez CPC ruch <strong>spadałby zamiast rosnąć.</strong></div></div><div class="cwrap2"><div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:6px;font-size:9px;color:rgba(255,255,255,.5)"><span style="min-width:80px">CPC +1 150</span><div style="flex:1;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden"><div style="height:100%;width:100%;background:var(--gn);border-radius:4px"></div></div><span style="color:var(--gn);font-weight:700">▲+31%</span></div><div style="display:flex;align-items:center;gap:6px;font-size:9px;color:rgba(255,255,255,.5)"><span style="min-width:80px">Organic –769</span><div style="flex:1;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden"><div style="height:100%;width:67%;background:var(--rd);border-radius:4px"></div></div><span style="color:var(--rd);font-weight:700">▼–17%</span></div></div></div></div>
+    <div class="crow"><div class="cnum">03</div><div class="cbody"><div class="cstat"><span class="cbig" style="color:var(--pk)">62%</span><span class="cunit">engaged sessions z CPC</span></div><div class="cdesc">Bounce 38% przy 71% nowych — nowi z definicji krócej zostają. <strong>To nie jest ruch śmieciowy.</strong></div></div><div class="cwrap2"><div class="cbar"><div class="cbar-fill" style="width:62%;background:var(--pk)"></div></div><div class="cvs"><span style="color:var(--pk);font-weight:700">62%</span> engaged · 38% bounce</div></div></div>
+    <div class="crow"><div class="cnum">04</div><div class="cbody"><div class="cstat"><span class="cbig" style="color:var(--pk)">415s</span><span class="cunit">Referral — najdłuższe sesje</span></div><div class="cdesc">Przelewy24, Autochartist — 415s vs 148s CPC. <strong>Ruch płatny zamienia się w aktywnych traderów.</strong></div></div><div class="cwrap2"><div style="display:flex;flex-direction:column;gap:3px"><div style="display:flex;align-items:center;gap:6px;font-size:9px;color:rgba(255,255,255,.45)"><span style="min-width:60px">Referral</span><div style="flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden"><div style="height:100%;width:100%;background:var(--pk)"></div></div><span style="color:var(--pk);font-weight:700">415s</span></div><div style="display:flex;align-items:center;gap:6px;font-size:9px;color:rgba(255,255,255,.45)"><span style="min-width:60px">CPC</span><div style="flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden"><div style="height:100%;width:36%;background:rgba(255,255,255,.3)"></div></div><span style="color:rgba(255,255,255,.4);font-weight:700">148s</span></div></div></div></div>
+    <div class="crow"><div class="cnum">05</div><div class="cbody"><div class="cstat"><span class="cbig" style="color:var(--gn)">+43%</span><span class="cunit">nowych użytkowników YoY</span></div><div class="cdesc">Bezpośredni efekt skalowania CPC. Direct i organic nie wygenerowałyby tej liczby samodzielnie.</div></div><div class="cwrap2" style="text-align:center"><div style="font-size:24px;font-weight:800;letter-spacing:-1px;line-height:1"><span style="color:#fff">3 648</span> <span style="font-size:14px;color:rgba(255,255,255,.3)">→</span> <span style="color:var(--gn)">5 219</span></div><div style="font-size:8px;color:rgba(255,255,255,.35);margin-top:3px">nowi · Q1 2025 → Q1 2026</div></div></div>
+    <div class="cbonus"><div style="font-size:18px;flex-shrink:0">✉️</div><div class="cbody"><div class="btag">Ciekawostka</div><div class="btxt">Email urósł <strong>+794% YoY</strong> w kwietniu (18→161 sesji). Bounce 43%, 53% nowych, czas 202s.</div></div><div class="bnums"><div><div class="bnum-v">161</div><div class="bnum-l">sesji kwi 26</div></div><div><div class="bnum-v" style="color:var(--gn)">+794%</div><div class="bnum-l">wzrost YoY</div></div><div><div class="bnum-v">53%</div><div class="bnum-l">nowych</div></div></div></div>
+  </div>
+  <div class="src">Źródło: GA4 · Konto 453738880 · InstaForex EU · Polska · Q1 2025 vs Q1 2026</div>
+</div>
+</div>
+
+<!-- S6 META vs GOOGLE -->
+<div class="slide" id="s6">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 100% 30%,rgba(24,119,242,.1) 0%,transparent 50%),radial-gradient(ellipse at 10% 70%,rgba(232,0,111,.1) 0%,transparent 50%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Google Ads vs Meta Ads · Q1 2025 vs Q1 2026</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Google Ads vs Meta Ads — <span class="pk">dwa silniki wzrostu</span></div>
+  <div class="ssub">GA4 mierzy Google · Meta Ads Manager mierzy Meta — dwa osobne źródła prawdy</div>
+  <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-bottom:10px;flex-shrink:0">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="white"/><text x="8" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#4285F4" font-family="Arial">G</text></svg>
+        <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.8)">Google Ads</span>
+        <span style="font-size:9px;color:rgba(255,255,255,.3)">sesje GA4</span>
+      </div>
+      <div class="kg kg2">
+        <div class="k" style="padding:10px 12px"><div class="kl">Sesje Q1 2025</div><div class="kv" style="font-size:22px">3 692</div></div>
+        <div class="k" style="padding:10px 12px"><div class="kl">Sesje Q1 2026</div><div class="kv pk" style="font-size:22px">4 842</div><div class="badge bup">▲ +31%</div></div>
+        <div class="k" style="padding:10px 12px"><div class="kl">Bounce 2026</div><div class="kv am" style="font-size:22px">38%</div></div>
+        <div class="k" style="padding:10px 12px"><div class="kl">Nowi 2026</div><div class="kv gn" style="font-size:22px">71%</div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px;margin-top:30px">
+      <div style="width:1px;height:35px;background:rgba(255,255,255,.1)"></div>
+      <div style="font-size:14px;font-weight:800;color:rgba(255,255,255,.2);margin:8px 0">VS</div>
+      <div style="width:1px;height:35px;background:rgba(255,255,255,.1)"></div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#1877F2"/><path d="M10.5 8.5H9V13H7V8.5H6V6.5H7V5.5C7 4.4 7.6 3.5 9 3.5H10.5V5.5H9.5C9.2 5.5 9 5.7 9 6V6.5H10.5Z" fill="white"/></svg>
+        <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.8)">Meta Ads</span>
+        <span style="font-size:9px;color:rgba(255,255,255,.3)">outbound clicks*</span>
+      </div>
+      <div class="kg kg2">
+        <div class="k" style="padding:10px 12px"><div class="kl">Kliknięcia Q1 2025</div><div class="kv" style="font-size:22px">7 226</div></div>
+        <div class="k" style="padding:10px 12px"><div class="kl">Kliknięcia Q1 2026</div><div class="kv pk" style="font-size:22px">26 468</div><div class="badge bup">▲ +266%</div></div>
+        <div class="k" style="padding:10px 12px"><div class="kl">Zasięg Q1 2026</div><div class="kv gn" style="font-size:22px">1,81M</div></div>
+        <div class="k" style="padding:10px 12px"><div class="kl">CPC Q1 2026</div><div class="kv gn" style="font-size:22px">€0,16</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="three">
+    <div class="cc"><div class="cct">Kliknięcia miesięcznie</div><div class="leg"><div class="li"><div class="ld" style="background:var(--pk)"></div>Meta</div><div class="li"><div class="ld" style="background:#378ADD"></div>Google Ads</div></div><div class="cw"><canvas id="c_meta_trend"></canvas></div></div>
+    <div class="cc"><div class="cct">CPM i CPC Meta (EUR)</div><div class="ccs">Efektywność rośnie 4× w Q1 2026</div><div class="cw"><canvas id="c_meta_cost"></canvas></div></div>
+    <div class="cc" style="justify-content:space-evenly">
+      <div class="cct">Łączny zasięg płatny Q1 2026</div>
+      <div style="text-align:center"><div style="font-size:10px;color:rgba(255,255,255,.4);margin-bottom:3px">Google Ads (GA4)</div><div style="font-size:26px;font-weight:800;color:#378ADD;letter-spacing:-1px">4 842</div><div style="font-size:8px;color:rgba(255,255,255,.3)">sesji mierzonych</div></div>
+      <div style="height:1px;background:rgba(255,255,255,.08)"></div>
+      <div style="text-align:center"><div style="font-size:10px;color:rgba(255,255,255,.4);margin-bottom:3px">Meta Ads</div><div style="font-size:26px;font-weight:800;color:var(--pk);letter-spacing:-1px">26 468</div><div style="font-size:8px;color:rgba(255,255,255,.3)">kliknięć outbound</div></div>
+      <div style="height:1px;background:rgba(255,255,255,.08)"></div>
+      <div style="text-align:center"><div style="font-size:10px;color:rgba(255,255,255,.4);margin-bottom:3px">Łącznie płatne</div><div style="font-size:26px;font-weight:800;color:var(--gn);letter-spacing:-1px">31 310</div><div style="font-size:8px;color:rgba(255,255,255,.3)">kontaktów</div></div>
+    </div>
+  </div>
+  <div class="src">* Dane Meta Ads z Facebook Ads Manager — GA4 nie rejestruje tego ruchu poprawnie (iOS 14+, in-app browser, brak cross-domain measurement). Kliknięcia outbound nie są równe sesjom GA4. Waluta: EUR. Top kampanie Q1 2026: PL_ACTIVITY_FB (9 852 klik), PL_WEBINARS (7 637 klik), PL_KNT (3 753 klik).</div>
+</div>
+</div>
+
+<!-- S7 DIRECT -->
+<div class="slide" id="s7">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(13,27,62,.7) 0%,transparent 55%),radial-gradient(ellipse at 80% 20%,rgba(232,0,111,.1) 0%,transparent 50%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Direct · Analiza ruchu · Q1 2026</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Zanurkujmy głębiej w: <span class="pk">direct</span></div>
+  <div class="two">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="kg kg2">
+        <div class="k" style="padding:11px 13px"><div class="kl">Powracający</div><div class="kv pk">63%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">2 464 z 3 915 sesji</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Bounce rate</div><div class="kv gn">32,4%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">lepszy niż CPC</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Czas sesji</div><div class="kv">397s</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">podobny do organic</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Bounce powracających</div><div class="kv gn">28%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">najniższy ze wszystkich</div></div>
+      </div>
+      <div class="cc" style="flex:1;padding:12px 14px">
+        <div class="cct" style="margin-bottom:8px">Co kryje się w direct?</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="ditem"><div class="ddot" style="background:var(--pk)"></div><div><span style="color:#fff;font-weight:600">Zakładki i wpisany URL</span> — stali klienci znający adres</div></div>
+          <div class="ditem"><div class="ddot" style="background:var(--pk)"></div><div><span style="color:#fff;font-weight:600">Logowanie do platformy</span> — /pl/login = 216 sesji</div></div>
+          <div class="ditem"><div class="ddot" style="background:rgba(232,0,111,.6)"></div><div><span style="color:rgba(255,255,255,.7);font-weight:600">Maile bez UTM</span> — kliknięcia bez parametrów</div></div>
+          <div class="ditem"><div class="ddot" style="background:rgba(232,0,111,.4)"></div><div><span style="color:rgba(255,255,255,.7);font-weight:600">Meta Ads (zagubione)</span> — iOS14+, in-app browser</div></div>
+          <div class="ditem"><div class="ddot" style="background:rgba(232,0,111,.4)"></div><div><span style="color:rgba(255,255,255,.7);font-weight:600">Komunikatory</span> — WhatsApp, Messenger, SMS</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="cc" style="flex:1.6;padding:12px 14px">
+        <div class="cct" style="margin-bottom:2px">Top landing pages z direct — Q1 2026</div>
+        <div class="ccs">To nie anonimowi — to traderzy i klienci platformy</div>
+        <div style="display:flex;flex-direction:column;gap:5px" id="direct-pages"></div>
+      </div>
+      <div class="cc" style="padding:10px 12px;background:rgba(255,0,0,.04);border-color:rgba(255,60,60,.2)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <svg width="14" height="10" viewBox="0 0 14 10"><rect width="14" height="10" rx="2" fill="#FF0000"/><path d="M5.5 2.5L9.5 5L5.5 7.5Z" fill="white"/></svg>
+          <div class="cct" style="margin:0">YouTube — #1 czas sesji</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <div style="text-align:center;background:rgba(255,255,255,.04);border-radius:7px;padding:7px 4px"><div style="font-size:17px;font-weight:800;color:var(--pk)">100</div><div style="font-size:8px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">sesji</div></div>
+          <div style="text-align:center;background:rgba(255,255,255,.04);border-radius:7px;padding:7px 4px"><div style="font-size:17px;font-weight:800;color:var(--gn)">521s</div><div style="font-size:8px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">czas</div></div>
+          <div style="text-align:center;background:rgba(255,255,255,.04);border-radius:7px;padding:7px 4px"><div style="font-size:17px;font-weight:800;color:var(--gn)">28%</div><div style="font-size:8px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">bounce</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ins red" style="margin-bottom:0"><span style="font-size:15px;margin-right:8px">🎭</span><div><strong>Direct to lojalność, nie anonimowość.</strong> 63% powracający, bounce 28%, landing: /pl/login, /pl/chart/gold, /pl/oys/portfolios — aktywni traderzy. Direct = brand działa.</div></div>
+  <div class="src">Źródło: GA4 · Konto 453738880 · InstaForex EU · Polska · Q1 2026</div>
+</div>
+</div>
+
+<!-- S8 REFERRAL -->
+<div class="slide" id="s8">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(232,0,111,.12) 0%,transparent 55%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Referral · Analiza źródeł · Q1 2026</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Zanurkujmy głębiej w: <span class="pk">referral</span></div>
+  <div class="two">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="kg kg2">
+        <div class="k" style="padding:11px 13px"><div class="kl">Sesje Q1 2026</div><div class="kv pk">3 280</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">▲ +24% vs Q1 2025</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Czas sesji</div><div class="kv gn">415s</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">#1 ze wszystkich kanałów</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Bounce rate</div><div class="kv">35%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">stabilny YoY</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Powracający</div><div class="kv gn">76%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">2 515 z 3 280 sesji</div></div>
+      </div>
+      <div class="cc" style="flex:1;padding:12px 14px">
+        <div class="cct" style="margin-bottom:8px">5 kategorii źródeł</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="ditem"><div class="ddot" style="background:var(--pk)"></div><div><span style="color:#fff;font-weight:600">Przelewy24 (1 029 sesji)</span> — klienci po wpłacie depozytu</div></div>
+          <div class="ditem"><div class="ddot" style="background:var(--pk)"></div><div><span style="color:#fff;font-weight:600">Fibo (339 sesji)</span> — analiza techniczna, 179 nowych</div></div>
+          <div class="ditem"><div class="ddot" style="background:rgba(232,0,111,.6)"></div><div><span style="color:rgba(255,255,255,.7);font-weight:600">Poczta PL (369 sesji)</span> — Onet, WP, Interia, O2 bez UTM</div></div>
+          <div class="ditem"><div class="ddot" style="background:rgba(232,0,111,.5)"></div><div><span style="color:rgba(255,255,255,.7);font-weight:600">Autochartist (193 sesji)</span> — sygnały, czas sesji 600s+</div></div>
+          <div class="ditem"><div class="ddot" style="background:var(--am)"></div><div><span style="color:rgba(255,255,255,.7);font-weight:600">AI Search (20 sesji)</span> — ChatGPT, Gemini, Perplexity</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="cc" style="flex:1.6;padding:12px 14px">
+        <div class="cct" style="margin-bottom:2px">Top źródła referral — Q1 2026</div>
+        <div class="ccs">Sesje z oznaczeniem kategorii</div>
+        <div style="display:flex;flex-direction:column;gap:5px" id="ref-sources"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="cc" style="padding:10px 12px;background:rgba(245,158,11,.04);border-color:rgba(245,158,11,.2)">
+          <div style="font-size:10px;font-weight:700;color:var(--am);margin-bottom:5px">AI Discovery</div>
+          <div style="display:flex;flex-direction:column;gap:3px;font-size:9px">
+            <div style="display:flex;justify-content:space-between"><span style="color:rgba(255,255,255,.5)">ChatGPT</span><span style="color:#fff;font-weight:600">12</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:rgba(255,255,255,.5)">Gemini</span><span style="color:#fff;font-weight:600">4</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:rgba(255,255,255,.5)">Perplexity</span><span style="color:#fff;font-weight:600">4</span></div>
+          </div>
+        </div>
+        <div class="cc" style="padding:10px 12px;background:rgba(34,197,94,.04);border-color:rgba(34,197,94,.2)">
+          <div style="font-size:10px;font-weight:700;color:var(--gn);margin-bottom:4px">Przelewy24 #1</div>
+          <div style="font-size:26px;font-weight:800;color:var(--pk);letter-spacing:-1px;line-height:1;margin-bottom:3px">1 029</div>
+          <div style="font-size:9px;color:rgba(255,255,255,.45);line-height:1.4"><strong style="color:rgba(255,255,255,.7)">Klienci po depozycie</strong> — bounce 38%, czas 375s.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ins red" style="margin-bottom:0"><span style="font-size:15px;margin-right:8px">🔗</span><div><strong>Referral to ekosystem — czas sesji 415s = #1.</strong> Przelewy24 = depozyt. Autochartist = aktywny trader (600s). Poczta PL = baza bez UTM. AI search rośnie.</div></div>
+  <div class="src">Źródło: GA4 · Konto 453738880 · InstaForex EU · Polska · Q1 2026</div>
+</div>
+</div>
+
+
+<!-- S9 EMAIL -->
+<div class="slide" id="s9email">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 40% 30%,rgba(124,58,237,.12) 0%,transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(232,0,111,.08) 0%,transparent 50%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Email · Analiza kanału · sty 2025 – kwi 2026</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Zanurkujmy głębiej w: <span class="pk">email</span></div>
+  <div class="two">
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="kg kg2">
+        <div class="k" style="padding:11px 13px"><div class="kl">Sesje łącznie</div><div class="kv" style="color:#7C3AED">548</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">sty 2025 – kwi 2026</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Bounce rate</div><div class="kv gn">36,3%</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">newsletter/email</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Nowi użytkownicy</div><div class="kv gn">248</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">45% sesji email</div></div>
+        <div class="k" style="padding:11px 13px"><div class="kl">Czas sesji (finvest)</div><div class="kv gn">359s</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">#1 jakość email</div></div>
+      </div>
+
+      <div class="cc" style="flex:0;padding:12px 14px">
+        <div class="cct" style="margin-bottom:8px">Źródła email z UTM — 548 sesji łącznie</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="prow">
+            <div class="plab">newsletter / email</div>
+            <div class="pbg"><div class="pfill" style="width:100%;background:#7C3AED"></div></div>
+            <div class="psess">435</div>
+            <div class="pbadge" style="background:rgba(124,58,237,.2);color:#7C3AED">36% · 210s</div>
+          </div>
+          <div class="prow">
+            <div class="plab">finvest / email</div>
+            <div class="pbg"><div class="pfill" style="width:23%;background:var(--gn)"></div></div>
+            <div class="psess">100</div>
+            <div class="pbadge" style="background:rgba(34,197,94,.2);color:var(--gn)">34% · 359s ⭐</div>
+          </div>
+          <div class="prow">
+            <div class="plab">instaforex / email</div>
+            <div class="pbg"><div class="pfill" style="width:3%;background:rgba(255,255,255,.35)"></div></div>
+            <div class="psess">12</div>
+            <div class="pbadge" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.4)">50% · 200s</div>
+          </div>
+          <div class="prow">
+            <div class="plab">ihs-team / email</div>
+            <div class="pbg"><div class="pfill" style="width:1%;background:rgba(255,255,255,.2)"></div></div>
+            <div class="psess">1</div>
+            <div class="pbadge" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.4)">0% · 843s</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cc" style="flex:0;padding:12px 14px;background:rgba(124,58,237,.05);border-color:rgba(124,58,237,.25)">
+        <div class="cct" style="margin-bottom:8px">Uwaga: poczta PL jako referral</div>
+        <div style="font-size:9px;color:rgba(255,255,255,.5);line-height:1.55">
+          Dodatkowe <strong style="color:#fff">369 sesji z Onet, WP, Interia, O2</strong> trafia jako <code style="background:rgba(255,255,255,.1);padding:1px 4px;border-radius:3px">referral</code> — użytkownicy klikają linki w interfejsie webmail bez UTM. To osobna baza od kampanii email z UTM.
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="cc" style="flex:1.4;padding:12px 14px">
+        <div class="cct" style="margin-bottom:2px">Trend sesji email miesięcznie</div>
+        <div class="ccs">Silny skok w sty 2026 (151 sesji) — duża kampania wysyłkowa</div>
+        <div class="cw"><canvas id="c_email_trend"></canvas></div>
+      </div>
+
+      <div class="cc" style="padding:12px 14px">
+        <div class="cct" style="margin-bottom:8px">Wnioski i rekomendacje</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="ditem"><div class="ddot" style="background:var(--gn)"></div><div><span style="color:#fff;font-weight:600">finvest/email to najlepsza jakość</span> — 359s czas sesji, bounce 34%. Sprawdzamy co wysłano w finvest i duplikujemy ten format.</div></div>
+          <div class="ditem"><div class="ddot" style="background:#7C3AED"></div><div><span style="color:#fff;font-weight:600">Regularność kluczowa</span> — większość miesięcy 2025 to kilka–kilkanaście sesji. Styczeń 2026 pokazuje co osiągamy przy aktywnej wysyłce.</div></div>
+          <div class="ditem"><div class="ddot" style="background:#7C3AED"></div><div><span style="color:#fff;font-weight:600">Nowi użytkownicy z email = 45%</span> — email nie tylko reaktywuje, ale też pozyskuje nowych. Segmentujemy bazę.</div></div>
+          <div class="ditem"><div class="ddot" style="background:rgba(124,58,237,.5)"></div><div><span style="color:rgba(255,255,255,.7);font-weight:600">UTM na każdej wysyłce</span> — bez nich sesje wpadają do referral lub direct — nie wiemy co działa.</div></div>
+          <div class="ditem"><div class="ddot" style="background:rgba(124,58,237,.5)"></div><div><span style="color:rgba(255,255,255,.7);font-weight:600">Potencjał welcome sequence</span> — form_submit: 3 606 → weryfikacja: 579. Email po rejestracji to najprostszy quick win — wdrażamy sekwencję.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ins red" style="margin-bottom:0"><span style="font-size:15px;margin-right:8px">✉️</span><div><strong>Email to mały ale rosnący kanał z dobrą jakością.</strong> 548 sesji z UTM, bounce 36%, 45% nowych. finvest/email — 359s czas sesji. Regularnie wysyłamy, tagujemy UTM-ami i wdrażamy welcome sequence — wzrost bez dodatkowego budżetu.</div></div>
+  <div class="src">Źródło: GA4 · medium=email · Konto 453738880 · InstaForex EU · Polska · sty 2025 – kwi 2026</div>
+</div>
+</div>
+
+
+<!-- S9 JAKOŚĆ -->
+<div class="slide" id="s9">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(13,27,62,.5) 0%,transparent 55%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Jakość · Bounce rate & Czas sesji</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Jakość ruchu <span class="pk">per kanał</span></div>
+  <div class="ssub">Bounce rate i czas sesji — Q1 2025 vs Q1 2026 · Polska · GA4</div>
+  <div class="two" style="flex:1.2;margin-bottom:10px">
+    <div class="cc"><div class="cct">Bounce rate wg kanału (%)</div><div class="leg"><div class="li"><div class="ld" style="background:var(--pk)"></div>Q1 2025</div><div class="li"><div class="ld" style="background:rgba(255,255,255,.5)"></div>Q1 2026</div></div><div class="cw"><canvas id="c_brc"></canvas></div></div>
+    <div class="cc"><div class="cct">Średni czas sesji — Q1 2026 (sekundy)</div><div class="ccs">Referral i Organic — najbardziej zaangażowane wizyty</div><div class="cw"><canvas id="c_dur"></canvas></div></div>
+  </div>
+  <div class="cc" style="flex:0;padding:10px 14px">
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr>
+        <th style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:5px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)">Kanał</th>
+        <th style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:5px 8px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)">Sesje</th>
+        <th style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:5px 8px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)">Bounce</th>
+        <th style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:5px 8px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)">Czas</th>
+        <th style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:5px 8px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)">Nowi</th>
+        <th style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.06)">Ocena</th>
+      </tr></thead>
+      <tbody id="q-tbody"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- S10 KWIECIEŃ -->
+<div class="slide" id="s10">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(232,0,111,.1) 0%,transparent 50%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Bieżąca sytuacja · Kwiecień 2025 vs 2026</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Kwiecień <span class="pk">2025 vs 2026</span> — co dzieje się teraz?</div>
+  <div class="ssub">GA4 + Meta Ads Manager · Polska</div>
+  <div class="kg kg4" style="flex-shrink:0">
+    <div class="k"><div class="kl">Sesje GA4 kwi 25</div><div class="kv">5 351</div><div class="badge bnt">baseline</div></div>
+    <div class="k"><div class="kl">Sesje GA4 kwi 26</div><div class="kv">5 293</div><div class="badge bdn">▼ –1,1%</div></div>
+    <div class="k"><div class="kl">Meta kliknięcia kwi 25</div><div class="kv">4 513</div><div class="badge bnt">baseline</div></div>
+    <div class="k"><div class="kl">Meta kliknięcia kwi 26</div><div class="kv gn">7 798</div><div class="badge bup">▲ +72,8%</div></div>
+  </div>
+  <div class="two">
+    <div class="cc"><div class="cct">GA4 — kanały kwiecień 2025 vs 2026</div><div class="leg"><div class="li"><div class="ld" style="background:var(--pk)"></div>Kwi 2025</div><div class="li"><div class="ld" style="background:rgba(255,255,255,.5)"></div>Kwi 2026</div></div><div class="cw"><canvas id="c_apr_ga4"></canvas></div></div>
+    <div class="cc"><div class="cct">Meta Ads — kliknięcia wg kampanii kwi 2026</div><div class="ccs">€1 700 wydatku · €0,22 CPC</div><div class="cw"><canvas id="c_apr_meta"></canvas></div></div>
+  </div>
+  <div class="ins amb" style="margin-bottom:0"><span style="font-size:15px;margin-right:8px">⚠️</span><div><strong>Google Ads spada –27% w kwi 2026</strong> (1 993→1 446 sesji), bounce rośnie 28%→49%. Jednocześnie <strong>Meta rośnie +73% kliknięć</strong> przy budżecie niższym o €614.</div></div>
+</div>
+</div>
+
+<!-- S11 REKOMENDACJE -->
+<div class="slide" id="s11">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(232,0,111,.12) 0%,transparent 55%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Rekomendacje · Plan działania</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Co zrobić z pozyskanym ruchem — <span class="pk">plan działania</span></div>
+  <div class="three" style="margin-bottom:10px">
+    <div class="cc" style="padding:13px 15px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-shrink:0"><div style="width:30px;height:30px;border-radius:8px;background:rgba(232,0,111,.15);border:1px solid rgba(232,0,111,.3);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">📋</div><div><div class="cct">Onboarding i rejestracja</div><div class="ccs" style="margin:0">613 sesji · bounce 12% · czas 216s</div></div></div>
+      <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:8px 10px;font-size:9px;color:rgba(255,255,255,.55);line-height:1.55;margin-bottom:8px;flex-shrink:0"><strong style="color:var(--rd)">Krytyczne:</strong> 84% ginie przy weryfikacji emaila — 3 027 potencjalnych klientów.</div>
+      <div style="display:flex;flex-direction:column;gap:5px;flex:1">
+        <div class="ritem"><div class="rdot" style="background:var(--pk)"></div><div><strong>Reminder weryfikacyjny</strong> — email po 1h i 24h</div></div>
+        <div class="ritem"><div class="rdot" style="background:var(--pk)"></div><div><strong>SPF/DKIM/DMARC</strong> — sprawdź dostarczalność</div></div>
+        <div class="ritem"><div class="rdot" style="background:rgba(232,0,111,.5)"></div><div><strong>Instrukcja po submit</strong> — "sprawdź spam"</div></div>
+        <div class="ritem"><div class="rdot" style="background:rgba(232,0,111,.5)"></div><div><strong>Dedykowany LP po CPC</strong> — nie homepage</div></div>
+      </div>
+    </div>
+    <div class="cc" style="padding:13px 15px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-shrink:0"><div style="width:30px;height:30px;border-radius:8px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">✉️</div><div><div class="cct">Email — wygrzewanie</div><div class="ccs" style="margin:0">+794% YoY · 53% nowych</div></div></div>
+      <div style="background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.25);border-radius:8px;padding:8px 10px;font-size:9px;color:rgba(255,255,255,.55);line-height:1.55;margin-bottom:8px;flex-shrink:0">369 sesji z poczty PL bez UTM — <strong style="color:rgba(255,255,255,.8)">baza istnieje, tagujemy UTM-ami przy każdej wysyłce.</strong></div>
+      <div style="display:flex;flex-direction:column;gap:5px;flex:1">
+        <div class="ritem"><div class="rdot" style="background:#7C3AED"></div><div><strong>Welcome sequence</strong> — 3 emaile po rejestracji</div></div>
+        <div class="ritem"><div class="rdot" style="background:#7C3AED"></div><div><strong>UTM na wszystkich wysyłkach</strong></div></div>
+        <div class="ritem"><div class="rdot" style="background:rgba(124,58,237,.5)"></div><div><strong>Segmentacja</strong> — nowi vs aktywni vs nieaktywni</div></div>
+        <div class="ritem"><div class="rdot" style="background:rgba(124,58,237,.5)"></div><div><strong>Reaktywacja direct</strong> — 63% powracających</div></div>
+      </div>
+    </div>
+    <div class="cc" style="padding:13px 15px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-shrink:0"><div style="width:30px;height:30px;border-radius:8px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🎓</div><div><div class="cct">Webinary — najlepszy konwenter</div><div class="ccs" style="margin:0">382 sesji · bounce 28,8% · 45% nowych</div></div></div>
+      <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:8px 10px;font-size:9px;color:rgba(255,255,255,.55);line-height:1.55;margin-bottom:8px;flex-shrink:0">Bounce 28,8% = <strong style="color:rgba(255,255,255,.8)">najlepszy landing page w całej witrynie.</strong></div>
+      <div style="display:flex;flex-direction:column;gap:5px;flex:1">
+        <div class="ritem"><div class="rdot" style="background:var(--gn)"></div><div><strong>CPC i Meta → strony webinarów</strong></div></div>
+        <div class="ritem"><div class="rdot" style="background:var(--gn)"></div><div><strong>Email po webinarze</strong> — nagranie + CTA konta</div></div>
+        <div class="ritem"><div class="rdot" style="background:rgba(34,197,94,.5)"></div><div><strong>YouTube + webinar</strong> — 521s = #1 czas sesji</div></div>
+        <div class="ritem"><div class="rdot" style="background:rgba(34,197,94,.5)"></div><div><strong>Więcej webinarów</strong> — ClickMeeting: 123 sesje</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ins red" style="margin-bottom:0"><span style="font-size:15px;margin-right:8px">🎯</span><div><strong>Priorytet #1 — naprawa weryfikacji emaila.</strong> 3 027 osób ginie między form_submit a weryfikacją. Email + webinary = najskuteczniejsze narzędzia wygrzewania.</div></div>
+</div>
+</div>
+
+
+<!-- S12 ONBOARDING EMAIL -->
+<div class="slide" id="s12onboarding">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(124,58,237,.12) 0%,transparent 55%),radial-gradient(ellipse at 90% 20%,rgba(232,0,111,.1) 0%,transparent 50%);pointer-events:none"></div>
+<div class="logobar"><img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:22px;filter:brightness(0) invert(1);opacity:.8" onerror="this.style.display='none'"><div class="stag">Onboarding · Segmentacja · Email · Plan</div></div>
+<div class="aline"></div>
+<div class="sbody">
+  <div class="stitle">Onboarding i email — <span class="pk">plan działania</span></div>
+
+  <!-- SEGMENTY -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;flex-shrink:0">
+
+    <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.25);border-radius:10px;padding:11px 13px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(34,197,94,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🌱</div>
+        <div><div style="font-size:11px;font-weight:700;color:var(--gn)">ROOKIE</div><div style="font-size:9px;color:rgba(255,255,255,.4)">Początkujący</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:9px;color:rgba(255,255,255,.55);line-height:1.5">
+        <div class="ditem"><div class="ddot" style="background:var(--gn)"></div><div>Wsparcie edukacyjne — logowanie, pierwsza transakcja, poznawanie platformy</div></div>
+        <div class="ditem"><div class="ddot" style="background:var(--gn)"></div><div>Osobisty opiekun konta</div></div>
+        <div class="ditem"><div class="ddot" style="background:var(--gn)"></div><div>Podstawowy słowniczek tradera</div></div>
+        <div class="ditem"><div class="ddot" style="background:var(--gn)"></div><div>Konto demo — testowanie bez ryzyka</div></div>
+      </div>
+    </div>
+
+    <div style="background:rgba(55,138,221,.06);border:1px solid rgba(55,138,221,.25);border-radius:10px;padding:11px 13px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(55,138,221,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">📈</div>
+        <div><div style="font-size:11px;font-weight:700;color:#378ADD">REGULAR</div><div style="font-size:9px;color:rgba(255,255,255,.4)">Średniozaawansowany</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:9px;color:rgba(255,255,255,.55);line-height:1.5">
+        <div class="ditem"><div class="ddot" style="background:#378ADD"></div><div>Regularne analizy rynkowe</div></div>
+        <div class="ditem"><div class="ddot" style="background:#378ADD"></div><div>Wskazówki zarządzania ryzykiem</div></div>
+        <div class="ditem"><div class="ddot" style="background:#378ADD"></div><div>Webinaria — budowanie nawyku tradingowego</div></div>
+        <div class="ditem"><div class="ddot" style="background:#378ADD"></div><div>Opiekun — optymalizacja strategii</div></div>
+      </div>
+    </div>
+
+    <div style="background:rgba(232,0,111,.06);border:1px solid rgba(232,0,111,.25);border-radius:10px;padding:11px 13px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(232,0,111,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🔥</div>
+        <div><div style="font-size:11px;font-weight:700;color:var(--pk)">TRADER</div><div style="font-size:9px;color:rgba(255,255,255,.4)">Aktywny trader</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:9px;color:rgba(255,255,255,.55);line-height:1.5">
+        <div class="ditem"><div class="ddot" style="background:var(--pk)"></div><div>Aktualne analizy i alerty rynkowe</div></div>
+        <div class="ditem"><div class="ddot" style="background:var(--pk)"></div><div>Nowe instrumenty i możliwości inwestycyjne</div></div>
+        <div class="ditem"><div class="ddot" style="background:var(--pk)"></div><div>Cotygodniowy mail od opiekuna</div></div>
+        <div class="ditem"><div class="ddot" style="background:var(--pk)"></div><div>Ekskluzywne webinary, eventy, szkolenia eksperckie</div></div>
+      </div>
+    </div>
+
+    <div style="background:rgba(107,114,128,.08);border:1px solid rgba(107,114,128,.25);border-radius:10px;padding:11px 13px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(107,114,128,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">💤</div>
+        <div><div style="font-size:11px;font-weight:700;color:#9CA3AF">LOST</div><div style="font-size:9px;color:rgba(255,255,255,.4)">Nieaktywny</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:9px;color:rgba(255,255,255,.55);line-height:1.5">
+        <div class="ditem"><div class="ddot" style="background:#9CA3AF"></div><div>Przypomnienie o możliwościach konta i nowych instrumentach</div></div>
+        <div class="ditem"><div class="ddot" style="background:#9CA3AF"></div><div>Personalizowane propozycje reaktywacji</div></div>
+        <div class="ditem"><div class="ddot" style="background:#9CA3AF"></div><div>Kontakt z opiekunem — omówienie strategii</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIKA WYSYŁKI -->
+  <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:13px 16px;flex-shrink:0">
+    <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.85);margin-bottom:10px">Logika wysyłki — do wszystkich po rejestracji</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:26px;height:26px;border-radius:50%;background:var(--pk);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#fff;margin-bottom:3px">Email 0-1</div>
+          <div style="font-size:9px;color:rgba(255,255,255,.5);line-height:1.5">Prośba o wypełnienie kwestionariusza — zaraz po rejestracji. Segmentujemy użytkownika.</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:26px;height:26px;border-radius:50%;background:rgba(232,0,111,.6);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#fff;margin-bottom:3px">Email 0-2</div>
+          <div style="font-size:9px;color:rgba(255,255,255,.5);line-height:1.5">Przypomnienie — 48h po braku uzupełnienia. Przywracamy użytkownika do lejka.</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:26px;height:26px;border-radius:50%;background:#7C3AED;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#fff;margin-bottom:3px">Cykl od opiekuna</div>
+          <div style="font-size:9px;color:rgba(255,255,255,.5);line-height:1.5">Cotygodniowy lub comiesięczny mail od opiekuna — od momentu aktywacji konta. Treść dostosowana do segmentu.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="src">Segmentacja: Rookie · Regular · Trader · Lost — komunikacja dostosowana do etapu klienta</div>
+</div>
+</div>
+
+
+<!-- S12 ENDING -->
+<div class="slide" id="s12">
+<div class="ebg"></div><div class="egrid"></div>
+<div class="esail">
+  <svg width="300" height="240" viewBox="0 0 300 240" fill="none">
+    <g style="animation:sailRock 4s ease-in-out infinite;transform-origin:150px 190px">
+      <ellipse cx="150" cy="200" rx="80" ry="15" fill="white"/>
+      <rect x="148" y="75" width="4" height="125" fill="white"/>
+      <path d="M152 80 L225 140 L152 200Z" fill="white" opacity=".9"/>
+      <path d="M148 90 L85 145 L148 195Z" fill="white" opacity=".6"/>
+      <path d="M152 75 L178 85 L152 95Z" fill="#E8006F"/>
+    </g>
+    <g style="animation:waveMove 3s linear infinite">
+      <path d="M0 218 Q18 210 36 218 Q54 226 72 218 Q90 210 108 218 Q126 226 144 218 Q162 210 180 218 Q198 226 216 218 Q234 210 252 218 Q270 226 288 218 Q306 210 324 218 Q342 226 360 218 Q378 210 396 218 Q414 226 432 218 Q450 210 468 218 Q486 226 504 218 Q522 210 540 218 Q558 226 576 218 Q594 210 612 218" stroke="white" stroke-width="2" fill="none" opacity=".6"/>
+    </g>
+  </svg>
+</div>
+<div class="ecnt">
+  <img src="https://www.instaforex.com/partners/i/img/logo.svg" style="height:32px;filter:brightness(0) invert(1);opacity:.85;margin-bottom:36px" onerror="this.style.display='none'">
+  <div class="equote">„Nie możemy zmienić kierunku wiatru,<br>ale możemy inaczej ustawić żagle."</div>
+  <div class="eengine">lub włączyć silnik&nbsp;:)</div>
+  <div class="eauthor">— Arystoteles</div>
+  <div class="eline"></div>
+  <div class="ethanks">Dziękuję za uwagę</div>
+</div>
+</div>
+
+</div><!-- /pres -->
+
+<div class="nav">
+  <button class="nbtn" onclick="move(-1)">&#8592;</button>
+  <div id="dots" style="display:flex;gap:6px;align-items:center"></div>
+  <span class="nctr" id="ctr">1 / 12</span>
+  <button class="nbtn" onclick="move(1)">&#8594;</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+'use strict';
+Chart.defaults.color = 'rgba(255,255,255,.4)';
+Chart.defaults.font  = {size:9, family:"'Helvetica Neue',Helvetica,Arial,sans-serif"};
+
+const M   = ["Sty'25",'Lut','Mar','Kwi','Maj','Cze','Lip','Sie','Wrz','Paz','Lis','Gru',"Sty'26",'Lut','Mar','Kwi'];
+const SES = [5117,4098,5105,5351,5220,4657,4176,3050,3732,5508,5105,5513,5306,5156,5938,5293];
+const NEW = [1514,1191,1496,1865,2329,1560,852,692,983,1713,1999,2220,1986,1792,2180,2042];
+const BOU = [29.96,31.16,29.85,31.92,31.88,31.82,34.53,33.97,31.59,34.22,33.22,31.80,30.83,34.04,36.26,38.54];
+const ENG = [3584,2821,3581,3643,3556,3175,2734,2014,2553,3623,3409,3760,3670,3401,3785,3253];
+const META_CL = [3504,3043,679,4513,1061,4927,2353,3939,4978,4971,2141,7965,7331,6000,13137,7798];
+const GADS_M  = [1234,1103,1355,1993,null,null,null,null,null,null,null,null,1614,1630,1598,1446];
+
+const PK='#E8006F', GN='#22c55e', AM='#f59e0b', GR='rgba(255,255,255,.45)', GR2='rgba(255,255,255,.12)';
+const GC='rgba(255,255,255,.05)';
+const TK={color:'rgba(255,255,255,.35)',font:{size:9,family:"'Helvetica Neue',Helvetica,Arial,sans-serif"}};
+
+const charts = {};
+function mk(id, cfg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(el, cfg);
+}
+function scXY(pct, ymax) {
+  return {
+    x: {grid:{color:GC}, ticks:{...TK, maxRotation:35}},
+    y: {grid:{color:GC}, ticks:{...TK, ...(pct ? {callback:v=>v+'%'} : {})}, beginAtZero:true, ...(ymax ? {max:ymax} : {})}
+  };
+}
+
+const N = 14;
+const IDS = ['s1','s2','s3','s4','s5','s6','s7','s8','s9email','s9','s10','s11','s12onboarding','s12'];
+let cur = 1;
+
+function buildDots() {
+  const d = document.getElementById('dots');
+  IDS.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'ndot' + (i === 0 ? ' active' : '');
+    b.onclick = () => go(i + 1);
+    d.appendChild(b);
+  });
+}
+
+function go(n) {
+  document.getElementById(IDS[cur-1]).classList.remove('active');
+  document.querySelectorAll('.ndot')[cur-1].classList.remove('active');
+  cur = n;
+  document.getElementById(IDS[cur-1]).classList.add('active');
+  document.querySelectorAll('.ndot')[cur-1].classList.add('active');
+  document.getElementById('ctr').textContent = cur + ' / ' + N;
+  render(cur);
+}
+
+function move(d) { go(Math.max(1, Math.min(N, cur + d))); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   move(-1);
+});
+
+const rendered = {};
+function render(n) {
+  if (rendered[n]) return;
+  rendered[n] = 1;
+  if (n === 2)  r2();
+  if (n === 3)  r3();
+  if (n === 4)  r4();
+  if (n === 6)  r6();
+  if (n === 9)  r9email();
+  if (n === 10) r9();
+  if (n === 11) r10();
+}
+
+function r2() {
+  mk('c_kpi', {type:'bar', data:{
+    labels:['Sesje Q1 25','Sesje Q1 26','Nowi Q1 25','Nowi Q1 26'],
+    datasets:[{data:[14320,16400,3648,5219], backgroundColor:[GR2,PK,GR2,GN], borderRadius:6}]
+  }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:scXY()}});
+}
+
+function r3() {
+  mk('c_trend', {type:'line', data:{labels:M, datasets:[
+    {data:SES, borderColor:PK, backgroundColor:'rgba(232,0,111,.08)', fill:true, tension:.35, pointRadius:2, pointBackgroundColor:PK},
+    {data:NEW, borderColor:GR, backgroundColor:'transparent', tension:.35, pointRadius:2, borderDash:[4,3]}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:scXY()}});
+
+  mk('c_br', {type:'line', data:{labels:M, datasets:[
+    {data:BOU, borderColor:AM, backgroundColor:'rgba(245,158,11,.1)', fill:true, tension:.35, pointRadius:2, pointBackgroundColor:AM}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:GC},ticks:{...TK,maxRotation:45}}, y:{grid:{color:GC},ticks:{...TK,callback:v=>v+'%'},min:25,max:45}}}});
+
+  mk('c_eng', {type:'bar', data:{labels:M, datasets:[
+    {data:ENG, backgroundColor:'rgba(232,0,111,.5)', borderRadius:3}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:scXY()}});
+}
+
+function r4() {
+  mk('c_ch', {type:'bar', data:{
+    labels:['Google Ads','Organic','Direct','Referral','Email','Meta (GA4)'],
+    datasets:[
+      {label:'Q1 2025', data:[3692,4356,3308,2647,1,63],   backgroundColor:PK, borderRadius:4},
+      {label:'Q1 2026', data:[4842,3587,3915,3280,200,0],  backgroundColor:GR, borderRadius:4}
+    ]
+  }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:scXY()}});
+
+  mk('c_new', {type:'bar', data:{
+    labels:['CPC','Email','Direct','Organic','Referral'],
+    datasets:[{data:[71,53,25,23,12], backgroundColor:[PK,'#7C3AED',GR2,GN,AM], borderRadius:6}]
+  }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:GC},ticks:TK}, y:{grid:{color:GC},ticks:{...TK,callback:v=>v+'%'},max:100,beginAtZero:true}}}});
+
+  // Donut — udział w łącznej puli nowych
+  const newData = [
+    {label:'Google Ads', n:3125, pct:60, clr:PK},
+    {label:'Direct',     n:890,  pct:17, clr:GR},
+    {label:'Organic',    n:750,  pct:14, clr:GN},
+    {label:'Referral',   n:358,  pct:7,  clr:AM},
+    {label:'Email',      n:96,   pct:2,  clr:'#7C3AED'},
+  ];
+  mk('c_new_donut', {type:'doughnut', data:{
+    labels: newData.map(d=>d.label),
+    datasets:[{data: newData.map(d=>d.n), backgroundColor: newData.map(d=>d.clr), borderWidth:2, borderColor:'#0A0A0F', hoverOffset:6}]
+  }, options:{responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{display:false}}}});
+
+  const leg = document.getElementById('new_legend');
+  if (leg) leg.innerHTML = newData.map(d =>
+    '<div style="display:flex;align-items:center;gap:8px;font-size:9px;color:rgba(255,255,255,.6)">' +
+    '<div style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:' + d.clr + '"></div>' +
+    '<span style="min-width:80px">' + d.label + '</span>' +
+    '<strong style="color:#fff;min-width:35px">' + d.n.toLocaleString('pl-PL') + '</strong>' +
+    '<span style="color:rgba(255,255,255,.35)">(' + d.pct + '%)</span>' +
+    '</div>'
+  ).join('');
+}
+
+function r6() {
+  mk('c_meta_trend', {type:'line', data:{labels:M, datasets:[
+    {label:'Meta',       data:META_CL, borderColor:PK, backgroundColor:'rgba(232,0,111,.08)', fill:true, tension:.35, pointRadius:2, pointBackgroundColor:PK, yAxisID:'y'},
+    {label:'Google Ads', data:GADS_M,  borderColor:'#378ADD', backgroundColor:'transparent', tension:.35, pointRadius:3, pointBackgroundColor:'#378ADD', borderDash:[5,3], spanGaps:true, yAxisID:'y'}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:GC}, ticks:{...TK,maxRotation:45,maxTicksLimit:8}},
+      y:{grid:{color:GC}, ticks:TK, beginAtZero:true},
+      y2:{position:'right', grid:{display:false}, ticks:TK, beginAtZero:true}
+    }}});
+
+  mk('c_meta_cost', {type:'bar', data:{
+    labels:['CPM Q1 25','CPM Q1 26','CPC Q1 25','CPC Q1 26'],
+    datasets:[{data:[2.34,1.15,0.62,0.16], backgroundColor:['rgba(232,0,111,.5)',PK,'rgba(232,0,111,.4)',GN], borderRadius:4}]
+  }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:GC},ticks:{...TK,maxRotation:20}}, y:{grid:{color:GC},ticks:{...TK,callback:v=>'€'+v},beginAtZero:true}}}});
+
+  // Direct pages
+  const pages = [
+    {label:'/ (strona glowna)',    s:740, note:'zakładki',  clr:PK},
+    {label:'/pl/chart/gold',       s:392, note:'traderzy',  clr:PK},
+    {label:'/pl',                  s:381, note:'zakładki',  clr:PK},
+    {label:'/pl/login',            s:145, note:'klienci',   clr:GN},
+    {label:'/pl/oys/portfolios',   s:134, note:'platforma', clr:GN},
+    {label:'/pl/specifications',   s:132, note:'research',  clr:GR},
+    {label:'/pl/webinars',         s:77,  note:'edukacja',  clr:AM},
+    {label:'/login',               s:71,  note:'klienci',   clr:GN},
+    {label:'/konkurs-investcuffs', s:59,  note:'konkurs',   clr:'#7C3AED'},
+  ];
+  const elP = document.getElementById('direct-pages');
+  if (elP) elP.innerHTML = pages.map(p =>
+    `<div class="prow"><div class="plab">${p.label}</div><div class="pbg"><div class="pfill" style="width:${Math.round(p.s/740*100)}%;background:${p.clr}"></div></div><div class="psess">${p.s}</div><div class="pbadge" style="background:${p.clr}22;color:${p.clr}">${p.note}</div></div>`
+  ).join('');
+
+  // Ref sources
+  const refs = [
+    {label:'go.przelewy24.pl', s:1029, note:'depozyt', clr:PK},
+    {label:'fibo',             s:339,  note:'analiza',  clr:'rgba(232,0,111,.7)'},
+    {label:'instaforex.com',   s:181,  note:'platforma',clr:GN},
+    {label:'ntp.msn.com',      s:179,  note:'poczta',   clr:GR},
+    {label:'aapi.finby.eu',    s:168,  note:'fintech',  clr:AM},
+    {label:'mail.google.com',  s:160,  note:'poczta',   clr:GR},
+    {label:'clickmeeting.com', s:123,  note:'webinar',  clr:'#7C3AED'},
+    {label:'poczta.onet.pl',   s:119,  note:'poczta',   clr:GR},
+    {label:'autochartist',     s:115,  note:'trading',  clr:GN},
+    {label:'poczta.wp.pl',     s:90,   note:'poczta',   clr:GR},
+  ];
+  const elR = document.getElementById('ref-sources');
+  if (elR) elR.innerHTML = refs.map(p =>
+    `<div class="prow"><div class="plab">${p.label}</div><div class="pbg"><div class="pfill" style="width:${Math.round(p.s/1029*100)}%;background:${p.clr}"></div></div><div class="psess">${p.s}</div><div class="pbadge" style="background:${p.clr}22;color:${p.clr}">${p.note}</div></div>`
+  ).join('');
+}
+
+function r9() {
+  mk('c_brc', {type:'bar', data:{
+    labels:['Google Ads','Organic','Direct','Referral'],
+    datasets:[
+      {label:'Q1 2025', data:[25.8,27.4,32.4,38.1], backgroundColor:PK, borderRadius:4},
+      {label:'Q1 2026', data:[38.0,27.6,32.4,35.0], backgroundColor:GR, borderRadius:4}
+    ]
+  }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:GC},ticks:TK}, y:{grid:{color:GC},ticks:{...TK,callback:v=>v+'%'},max:55,beginAtZero:true}}}});
+
+  mk('c_dur', {type:'bar', data:{
+    labels:['Referral','Organic','Direct','Email','Google Ads'],
+    datasets:[{data:[415,403,398,202,148], backgroundColor:[PK,PK,GR,'#7C3AED',AM], borderRadius:5}]
+  }, options:{responsive:true, maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:GC},ticks:{...TK,callback:v=>v+'s'},beginAtZero:true}, y:{grid:{display:false},ticks:TK}}}});
+
+  const rows = [
+    {ch:'Google Ads', s:4842, br:'38,0%', dur:'148s', np:'71%', sc:'✅ Kluczowy'},
+    {ch:'Organic',    s:3587, br:'27,6%', dur:'403s', np:'23%', sc:'✅ Jakościowy'},
+    {ch:'Direct',     s:3915, br:'32,4%', dur:'398s', np:'25%', sc:'🔵 Powracający'},
+    {ch:'Referral',   s:3280, br:'35,0%', dur:'415s', np:'12%', sc:'🔵 Lojalny'},
+    {ch:'Email',      s:200,  br:'32,5%', dur:'202s', np:'53%', sc:'🚀 Rosnący'},
+    {ch:'Meta (GA4)', s:0,    br:'—',     dur:'—',    np:'—',   sc:'⚠️ Niewidoczny'},
+  ];
+  const tb = document.getElementById('q-tbody');
+  if (tb) tb.innerHTML = rows.map(r => `<tr style="border-bottom:1px solid rgba(255,255,255,.03)">
+    <td style="padding:6px 8px;font-size:11px;font-weight:700;color:${r.ch==='Meta (GA4)' ? AM : '#fff'}">${r.ch}</td>
+    <td style="padding:6px 8px;font-size:11px;text-align:right;font-variant-numeric:tabular-nums">${r.s||'—'}</td>
+    <td style="padding:6px 8px;font-size:11px;text-align:right">${r.br}</td>
+    <td style="padding:6px 8px;font-size:11px;text-align:right">${r.dur}</td>
+    <td style="padding:6px 8px;font-size:11px;text-align:right">${r.np}</td>
+    <td style="padding:6px 8px;font-size:10px">${r.sc}</td>
+  </tr>`).join('');
+}
+
+function r10() {
+  mk('c_apr_ga4', {type:'bar', data:{
+    labels:['Google Ads','Organic','Direct','Referral','Email'],
+    datasets:[
+      {label:'Kwi 2025', data:[1993,1329,922,870,18],  backgroundColor:PK, borderRadius:4},
+      {label:'Kwi 2026', data:[1446,1390,1172,853,161], backgroundColor:GR, borderRadius:4}
+    ]
+  }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:scXY()}});
+
+  mk('c_apr_meta', {type:'bar', data:{
+    labels:['PL_WEBINARS','PL_KNT','PL_FB_RAPORTQ2','PL_ACTIVITY_FB'],
+    datasets:[{data:[3225,2476,1874,104], backgroundColor:[PK,PK,'rgba(232,0,111,.6)',GR2], borderRadius:4}]
+  }, options:{responsive:true, maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:GC},ticks:TK,beginAtZero:true}, y:{grid:{display:false},ticks:{...TK,font:{size:8}}}}}}); 
+}
+
+
+function r9email() {
+  const GC = 'rgba(255,255,255,.05)';
+  const TK = {color:'rgba(255,255,255,.35)', font:{size:9, family:"'Helvetica Neue',Helvetica,Arial,sans-serif"}};
+  const months = ['Sty 25','Kwi','Maj','Cze','Lip','Sie','Wrz','Paz','Lis','Gru','Sty 26','Lut','Mar','Kwi 26'];
+  const sessions = [1,18,17,27,8,1,50,9,26,31,151,16,33,161];
+  mk('c_email_trend', {type:'bar', data:{
+    labels: months,
+    datasets:[{
+      data: sessions,
+      backgroundColor: sessions.map(v => v >= 50 ? '#7C3AED' : 'rgba(124,58,237,.45)'),
+      borderRadius: 4
+    }]
+  }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:GC}, ticks:{...TK, maxRotation:45}},
+      y:{grid:{color:GC}, ticks:TK, beginAtZero:true}
+    }}});
+}
+
+buildDots();
+render(1);
+</script>
+</body>
+</html>
